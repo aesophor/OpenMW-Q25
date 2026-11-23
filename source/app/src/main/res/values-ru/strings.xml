@@ -249,11 +249,8 @@
     <string name="launcher_tile_mods_summary">Плагины, порядок загрузки, растительность</string>
     <string name="launcher_tile_help">Справка</string>
     <string name="launcher_tile_help_summary">О программе, сброс, GitHub</string>
-    <string name="launcher_hint_navigate">Крестовина: навигация · A: выбор</string>
-    <string name="launcher_hint_play">START: играть</string>
     <string name="launcher_help_github">Проект на GitHub</string>
     <string name="launcher_back">‹ Назад</string>
-    <string name="launcher_hint_back_play">B: назад · START: играть</string>
     <string name="launcher_on">Вкл</string>
     <string name="launcher_off">Выкл</string>
     <string name="launcher_section_onscreen">Расположение экранных кнопок</string>
@@ -274,7 +271,6 @@
     <string name="launcher_encoding_summary">Кодировка вашего издания Morrowind: кириллица для русского, латиница для английского, немецкого и других, центрально- и восточноевропейская для польского.</string>
     <string name="pref_right_look_title">Обзор</string>
     <string name="pref_right_look_summary">Правый стик: стик на экране. Область свайпа: без стика, проведите по свободному месту.</string>
-    <string name="launcher_hint_values">L1/R1: изменить</string>
     <string-array name="pref_right_look_entries">
         <item>Правый стик</item>
         <item>Область свайпа</item>

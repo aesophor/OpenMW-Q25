@@ -242,11 +242,8 @@
     <string name="launcher_tile_mods_summary">플러그인, 로드 순서, 그라운드커버</string>
     <string name="launcher_tile_help">도움말 및 정보</string>
     <string name="launcher_tile_help_summary">정보, 초기화, GitHub</string>
-    <string name="launcher_hint_navigate">방향키: 이동 · A: 선택</string>
-    <string name="launcher_hint_play">START: 게임 시작</string>
     <string name="launcher_help_github">GitHub 프로젝트</string>
     <string name="launcher_back">‹ 뒤로</string>
-    <string name="launcher_hint_back_play">B: 뒤로 · START: 게임 시작</string>
     <string name="launcher_on">켜짐</string>
     <string name="launcher_off">꺼짐</string>
     <string name="launcher_section_onscreen">화면 버튼 배치</string>
@@ -267,7 +264,6 @@
     <string name="launcher_encoding_summary">원본 모로윈드의 문자 인코딩입니다. 영어·독일어·프랑스어 등은 라틴 문자, 러시아어는 키릴 문자, 폴란드어는 중부 및 동유럽 인코딩을 사용합니다. 한국어 패치는 원본 게임에 맞는 인코딩을 유지하세요.</string>
     <string name="pref_right_look_title">시점 조작 방식</string>
     <string name="pref_right_look_summary">오른쪽 스틱: 화면의 가상 스틱을 사용합니다. 스와이프 영역: 스틱 없이 빈 화면을 밀어 시점을 조작합니다.</string>
-    <string name="launcher_hint_values">L1/R1: 값 변경</string>
     <string-array name="pref_right_look_entries">
         <item>오른쪽 스틱</item>
         <item>스와이프 영역</item>

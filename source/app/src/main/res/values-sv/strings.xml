@@ -249,11 +249,8 @@
     <string name="launcher_tile_mods_summary">Plugins, laddordning, markväxtlighet</string>
     <string name="launcher_tile_help">Hjälp och info</string>
     <string name="launcher_tile_help_summary">Om, återställ, GitHub</string>
-    <string name="launcher_hint_navigate">Styrkors: navigera · A: välj</string>
-    <string name="launcher_hint_play">START: spela</string>
     <string name="launcher_help_github">Projektet på GitHub</string>
     <string name="launcher_back">‹ Tillbaka</string>
-    <string name="launcher_hint_back_play">B: tillbaka · START: spela</string>
     <string name="launcher_on">På</string>
     <string name="launcher_off">Av</string>
     <string name="launcher_section_onscreen">Ordna skärmknappar</string>
@@ -274,7 +271,6 @@
     <string name="launcher_encoding_summary">Teckenuppsättning för din Morrowind-utgåva: latinsk för svenska, engelska, tyska m.fl., kyrillisk för ryska, central- och östeuropeisk för polska.</string>
     <string name="pref_right_look_title">Se dig om med</string>
     <string name="pref_right_look_summary">Höger spak: en spak på skärmen. Svepyta: ingen spak, svep på en fri del av skärmen.</string>
-    <string name="launcher_hint_values">L1/R1: ändra värde</string>
     <string-array name="pref_right_look_entries">
         <item>Höger spak</item>
         <item>Svepyta</item>

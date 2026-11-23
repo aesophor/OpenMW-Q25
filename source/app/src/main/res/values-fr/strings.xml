@@ -249,11 +249,8 @@
     <string name="launcher_tile_mods_summary">Plugins, ordre de chargement, végétation</string>
     <string name="launcher_tile_help">Aide et infos</string>
     <string name="launcher_tile_help_summary">À propos, réinitialiser, GitHub</string>
-    <string name="launcher_hint_navigate">Croix : naviguer · A : choisir</string>
-    <string name="launcher_hint_play">START : jouer</string>
     <string name="launcher_help_github">Projet sur GitHub</string>
     <string name="launcher_back">‹ Retour</string>
-    <string name="launcher_hint_back_play">B : retour · START : jouer</string>
     <string name="launcher_on">Oui</string>
     <string name="launcher_off">Non</string>
     <string name="launcher_section_onscreen">Disposer les boutons à l\'écran</string>
@@ -274,7 +271,6 @@
     <string name="launcher_encoding_summary">Jeu de caractères de votre édition de Morrowind : latin pour le français, l\'anglais, l\'allemand et d\'autres, cyrillique pour le russe, Europe centrale et orientale pour le polonais.</string>
     <string name="pref_right_look_title">Regarder avec</string>
     <string name="pref_right_look_summary">Stick droit : un stick à l\'écran. Zone de glissement : pas de stick, glissez sur une zone libre.</string>
-    <string name="launcher_hint_values">L1/R1 : changer la valeur</string>
     <string-array name="pref_right_look_entries">
         <item>Stick droit</item>
         <item>Zone de glissement</item>

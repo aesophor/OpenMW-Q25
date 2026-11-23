@@ -249,11 +249,8 @@
     <string name="launcher_tile_mods_summary">Wtyczki, kolejność, roślinność</string>
     <string name="launcher_tile_help">Pomoc i informacje</string>
     <string name="launcher_tile_help_summary">O aplikacji, reset, GitHub</string>
-    <string name="launcher_hint_navigate">Krzyżak: nawigacja · A: wybór</string>
-    <string name="launcher_hint_play">START: graj</string>
     <string name="launcher_help_github">Projekt na GitHubie</string>
     <string name="launcher_back">‹ Wstecz</string>
-    <string name="launcher_hint_back_play">B: wstecz · START: graj</string>
     <string name="launcher_on">Wł.</string>
     <string name="launcher_off">Wył.</string>
     <string name="launcher_section_onscreen">Układ przycisków ekranowych</string>
@@ -274,7 +271,6 @@
     <string name="launcher_encoding_summary">Zestaw znaków twojej wersji Morrowind: środkowo- i wschodnioeuropejski dla polskiego, łaciński dla angielskiego, niemieckiego i innych, cyrylica dla rosyjskiego.</string>
     <string name="pref_right_look_title">Rozglądanie się</string>
     <string name="pref_right_look_summary">Prawy drążek: drążek na ekranie. Obszar przesuwania: bez drążka, przesuń palcem po wolnym miejscu.</string>
-    <string name="launcher_hint_values">L1/R1: zmień wartość</string>
     <string-array name="pref_right_look_entries">
         <item>Prawy drążek</item>
         <item>Obszar przesuwania</item>
