@@ -342,7 +342,7 @@ class PreferencePageView(
         /** Gold for a switch that is on or a choice away from its first entry. */
         fun setActive(active: Boolean) {
             root.background = if (active)
-                LauncherStyle.background(context, LauncherStyle.ACTIVE, LauncherStyle.GOLD, pressed = 0xff5a4729.toInt())
+                LauncherStyle.background(context, LauncherStyle.ACTIVE, LauncherStyle.GOLD, pressed = 0xff4a3a22.toInt())
             else
                 LauncherStyle.background(context, LauncherStyle.SURFACE, LauncherStyle.BORDER)
             val ink = if (active) LauncherStyle.GOLD else LauncherStyle.INK
