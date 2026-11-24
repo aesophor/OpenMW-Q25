@@ -98,14 +98,14 @@ object LauncherStyle {
             if (bold) typeface = Typeface.DEFAULT_BOLD
         }
 
-    /** A section label in small capitals with a line to the right, as in CubeEvil4. */
+    /** A section label in small capitals with a line to the right, as in CubeEvil4; the space above separates the groups. */
     fun sectionLabel(context: Context, label: CharSequence): LinearLayout =
         LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(context, 16), 0, dp(context, 6))
-            addView(text(context, label.toString().uppercase(), 13f, true, MUTED).apply {
-                letterSpacing = 0.14f
+            setPadding(0, dp(context, 20), 0, dp(context, 6))
+            addView(text(context, label.toString().uppercase(), 15f, true, MUTED).apply {
+                letterSpacing = 0.08f
             })
             addView(View(context).apply { setBackgroundColor(BORDER) },
                 LinearLayout.LayoutParams(0, dp(context, 1), 1f).apply { marginStart = dp(context, 14) })
