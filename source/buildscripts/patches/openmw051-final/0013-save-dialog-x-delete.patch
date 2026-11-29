@@ -1,0 +1,36 @@
+--- a/apps/openmw/mwgui/savegamedialog.cpp	2026-11-29 15:07:56.493306137 +0800
++++ b/apps/openmw/mwgui/savegamedialog.cpp	2026-11-29 15:11:41.155726259 +0800
+@@ -349,7 +349,8 @@
+ 
+     void SaveGameDialog::onKeyButtonPressed(MyGUI::Widget* /*sender*/, MyGUI::KeyCode key, MyGUI::Char character)
+     {
+-        if (key == MyGUI::KeyCode::Delete && mCurrentSlot)
++        // X deletes too when loading; when saving it must stay typeable in the name field.
++        if ((key == MyGUI::KeyCode::Delete || (key == MyGUI::KeyCode::X && !mSaving)) && mCurrentSlot)
+             confirmDeleteSave();
+     }
+ 
+@@ -530,6 +531,8 @@
+     ControllerButtons* SaveGameDialog::getControllerButtons()
+     {
+         mControllerButtons.mY = mSaving ? "" : "#{OMWEngine:LoadingSelectCharacter}";
++        // The hints are read when the window opens, before a slot is selected.
++        mControllerButtons.mX = mSaving ? "" : "#{Interface:Delete}";
+         return &mControllerButtons;
+     }
+ 
+@@ -547,6 +550,14 @@
+         {
+             onCancelButtonClicked(mCancelButton);
+         }
++        else if (arg.button == SDL_CONTROLLER_BUTTON_X)
++        {
++            if (!mSaving && mCurrentSlot)
++            {
++                MWBase::Environment::get().getWindowManager()->playSound(ESM::RefId::stringRefId("Menu Click"));
++                confirmDeleteSave();
++            }
++        }
+         else if (arg.button == SDL_CONTROLLER_BUTTON_Y)
+         {
+             size_t index = mCharacterSelection->getIndexSelected();
