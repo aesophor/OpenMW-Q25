@@ -1,0 +1,26 @@
+--- a/apps/openmw/mwgui/windowbase.cpp	2026-11-28 22:37:28.467347953 +0800
++++ b/apps/openmw/mwgui/windowbase.cpp	2026-11-28 22:37:28.572348245 +0800
+@@ -1,5 +1,7 @@
+ #include "windowbase.hpp"
+ 
++#include <algorithm>
++
+ #include <MyGUI_Button.h>
+ #include <MyGUI_InputManager.h>
+ #include <MyGUI_Window.h>
+@@ -112,9 +114,14 @@
+     if (mMainWidget->getLayer())
+         layerSize = mMainWidget->getLayer()->getSize();
+ 
++    // With controller menus, centre in the space above the button hints so they never cover the dialog
++    int height = layerSize.height;
++    if (Settings::gui().mControllerMenus)
++        height = std::min(height, MWBase::Environment::get().getWindowManager()->getControllerMenuHeight());
++
+     MyGUI::IntCoord coord = mMainWidget->getCoord();
+     coord.left = (layerSize.width - coord.width) / 2;
+-    coord.top = (layerSize.height - coord.height) / 2;
++    coord.top = std::max(0, (height - coord.height) / 2);
+     mMainWidget->setCoord(coord);
+ }
+ 
