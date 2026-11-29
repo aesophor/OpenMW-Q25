@@ -1,6 +1,14 @@
---- a/apps/openmw/mwgui/windowmanagerimp.cpp	2026-11-29 11:11:43.338693389 +0800
-+++ b/apps/openmw/mwgui/windowmanagerimp.cpp	2026-11-29 11:11:43.356680435 +0800
-@@ -20,6 +20,7 @@
+--- a/apps/openmw/mwgui/windowmanagerimp.cpp	2026-11-29 11:33:51.838845483 +0800
++++ b/apps/openmw/mwgui/windowmanagerimp.cpp	2026-11-29 11:33:51.857272775 +0800
+@@ -9,6 +9,7 @@
+ #include <osgViewer/Viewer>
+ 
+ #include <MyGUI_ClipboardManager.h>
++#include <MyGUI_EditBox.h>
+ #include <MyGUI_FactoryManager.h>
+ #include <MyGUI_InputManager.h>
+ #include <MyGUI_LanguageManager.h>
+@@ -20,6 +21,7 @@
  #include <LinearMath/btQuickprof.h>
  
  #include <SDL_clipboard.h>
@@ -8,44 +16,51 @@
  #include <SDL_keyboard.h>
  
  #include <components/debug/debuglog.hpp>
-@@ -2556,6 +2557,43 @@
+@@ -2556,6 +2558,50 @@
  
      bool WindowManager::injectKeyPress(MyGUI::KeyCode key, unsigned int text, bool repeat)
      {
-+        // Controller menus: the dialogue window only navigates topics and answer
-+        // choices with the D-pad, so arrow keys and Enter act as D-pad and A there.
-+        if (Settings::gui().mControllerMenus && isGuiMode())
++        // Controller menus navigate with the D-pad and A (dialogue topics and
++        // choices, the inventory grid...), which arrow keys and Enter cannot
++        // reach. Outside text fields, send them to the active window as D-pad
++        // and A first; keys it does not use keep their keyboard behaviour.
++        if (Settings::gui().mControllerMenus && isGuiMode()
++            && !dynamic_cast<MyGUI::EditBox*>(MyGUI::InputManager::getInstance().getKeyFocusWidget()))
 +        {
 +            WindowBase* topWin = getActiveControllerWindow();
-+            if (topWin && topWin->isVisible() && dynamic_cast<DialogueWindow*>(topWin) != nullptr)
++            int button = -1;
++            switch (key.getValue())
 +            {
-+                int button = -1;
-+                switch (key.getValue())
-+                {
-+                    case MyGUI::KeyCode::ArrowUp:
-+                        button = SDL_CONTROLLER_BUTTON_DPAD_UP;
-+                        break;
-+                    case MyGUI::KeyCode::ArrowDown:
-+                        button = SDL_CONTROLLER_BUTTON_DPAD_DOWN;
-+                        break;
-+                    case MyGUI::KeyCode::Return:
-+                    case MyGUI::KeyCode::NumpadEnter:
-+                        if (repeat)
-+                            return true;
-+                        button = SDL_CONTROLLER_BUTTON_A;
-+                        break;
-+                    default:
-+                        break;
-+                }
-+                if (button != -1)
-+                {
-+                    SDL_ControllerButtonEvent arg{};
-+                    arg.type = SDL_CONTROLLERBUTTONDOWN;
-+                    arg.button = static_cast<Uint8>(button);
-+                    arg.state = SDL_PRESSED;
-+                    topWin->onControllerButtonEvent(arg);
++                case MyGUI::KeyCode::ArrowUp:
++                    button = SDL_CONTROLLER_BUTTON_DPAD_UP;
++                    break;
++                case MyGUI::KeyCode::ArrowDown:
++                    button = SDL_CONTROLLER_BUTTON_DPAD_DOWN;
++                    break;
++                case MyGUI::KeyCode::ArrowLeft:
++                    button = SDL_CONTROLLER_BUTTON_DPAD_LEFT;
++                    break;
++                case MyGUI::KeyCode::ArrowRight:
++                    button = SDL_CONTROLLER_BUTTON_DPAD_RIGHT;
++                    break;
++                case MyGUI::KeyCode::Return:
++                case MyGUI::KeyCode::NumpadEnter:
++                    button = SDL_CONTROLLER_BUTTON_A;
++                    break;
++                default:
++                    break;
++            }
++            if (button != -1 && topWin && topWin->isVisible())
++            {
++                if (repeat && button == SDL_CONTROLLER_BUTTON_A)
 +                    return true;
-+                }
++                SDL_ControllerButtonEvent arg{};
++                arg.type = SDL_CONTROLLERBUTTONDOWN;
++                arg.button = static_cast<Uint8>(button);
++                arg.state = SDL_PRESSED;
++                setCursorActive(false);
++                if (topWin->onControllerButtonEvent(arg))
++                    return true;
 +            }
 +        }
 +
