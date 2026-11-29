@@ -223,6 +223,8 @@
     <string name="user_data_dir_error_title">Folder zapisów nie został zmieniony</string>
     <string name="user_data_dir_error_message">OpenMW nie może zapisywać w tym folderze:\n%1$s\n(%2$s)\n\nNadal używany jest poprzedni folder zapisów.</string>
     <string name="user_data_dir_unavailable">Folder zapisów jest niedostępny lub nie można w nim zapisywać:\n%1$s\n\nWłóż nośnik, sprawdź uprawnienie do pamięci lub wybierz inny folder w launcherze.</string>
+    <string name="pref_trackpad_look_title">Trackpad Q25: przesuń, aby się rozglądać</string>
+    <string name="pref_trackpad_look_summary">Przesuwaj po trackpadzie, aby się rozglądać. W menu nadal działa jak strzałki.</string>
     <string name="pref_cheats_enabled_title">Włącz kody</string>
     <string name="pref_cheats_enabled_summary">Strona w grze Opcje &gt; Skrypty &gt; Kody, by dostać złoto.</string>
 

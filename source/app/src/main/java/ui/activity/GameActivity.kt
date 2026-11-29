@@ -259,6 +259,8 @@ class GameActivity : SDLActivity() {
         SDLActivity.sHandheldMode = PreferenceManager.getDefaultSharedPreferences(this)
             .getBoolean(Constants.HANDHELD_MODE, false)
         SDLActivity.sSwipeToLook = ui.controls.RightLook.isSwipe(PreferenceManager.getDefaultSharedPreferences(this))
+        SDLActivity.sTrackpadLook = PreferenceManager.getDefaultSharedPreferences(this)
+            .getBoolean("pref_trackpad_look", true)
         super.onCreate(savedInstanceState)
 
         // The Android keyboard overlays the game. Resizing the surface for the

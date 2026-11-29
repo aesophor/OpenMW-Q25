@@ -223,6 +223,8 @@
     <string name="user_data_dir_error_title">Ordner für Spielstände nicht geändert</string>
     <string name="user_data_dir_error_message">OpenMW kann nicht in diesen Ordner schreiben:\n%1$s\n(%2$s)\n\nEs wird weiterhin der bisherige Ordner verwendet.</string>
     <string name="user_data_dir_unavailable">Der Ordner für Spielstände ist nicht verfügbar oder nicht beschreibbar:\n%1$s\n\nSetze den Speicher ein, prüfe die Speicherberechtigung oder wähle im Launcher einen anderen Ordner.</string>
+    <string name="pref_trackpad_look_title">Q25-Trackpad: Wischen zum Umsehen</string>
+    <string name="pref_trackpad_look_summary">Über das Trackpad wischen, um sich umzusehen. In Menüs dient es weiter als Pfeiltasten.</string>
     <string name="pref_cheats_enabled_title">Cheats aktivieren</string>
     <string name="pref_cheats_enabled_summary">Seite im Spiel unter Optionen &gt; Skripte &gt; Cheats für Gold.</string>
 

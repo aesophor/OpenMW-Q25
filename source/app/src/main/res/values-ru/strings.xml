@@ -223,6 +223,8 @@
     <string name="user_data_dir_error_title">Папка сохранений не изменена</string>
     <string name="user_data_dir_error_message">OpenMW не может записывать в эту папку:\n%1$s\n(%2$s)\n\nПо-прежнему используется прежняя папка сохранений.</string>
     <string name="user_data_dir_unavailable">Папка сохранений недоступна или защищена от записи:\n%1$s\n\nВставьте носитель, проверьте разрешение на доступ к памяти или выберите другую папку в лаунчере.</string>
+    <string name="pref_trackpad_look_title">Трекпад Q25: свайп для обзора</string>
+    <string name="pref_trackpad_look_summary">Проводите по трекпаду, чтобы осматриваться. В меню он по-прежнему работает как стрелки.</string>
     <string name="pref_cheats_enabled_title">Включить читы</string>
     <string name="pref_cheats_enabled_summary">Страница «Читы» в игре (Параметры &gt; Скрипты) для получения золота.</string>
 

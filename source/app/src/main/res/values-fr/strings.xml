@@ -223,6 +223,8 @@
     <string name="user_data_dir_error_title">Dossier des sauvegardes inchangé</string>
     <string name="user_data_dir_error_message">OpenMW ne peut pas écrire dans ce dossier :\n%1$s\n(%2$s)\n\nL\'ancien dossier des sauvegardes reste utilisé.</string>
     <string name="user_data_dir_unavailable">Le dossier des sauvegardes est indisponible ou non accessible en écriture :\n%1$s\n\nInsérez le stockage, vérifiez l\'autorisation de stockage ou choisissez un autre dossier dans le lanceur.</string>
+    <string name="pref_trackpad_look_title">Pavé Q25 : balayer pour regarder</string>
+    <string name="pref_trackpad_look_summary">Balayez le pavé tactile pour regarder autour. Dans les menus, il sert toujours de flèches.</string>
     <string name="pref_cheats_enabled_title">Activer les triches</string>
     <string name="pref_cheats_enabled_summary">Page en jeu Options &gt; Scripts &gt; Triches pour obtenir de l\'or.</string>
 

@@ -320,6 +320,8 @@
     <string name="user_data_dir_error_title">Saves folder not changed</string>
     <string name="user_data_dir_error_message">OpenMW cannot write to this folder:\n%1$s\n(%2$s)\n\nThe previous saves folder is still used.</string>
     <string name="user_data_dir_unavailable">The saves folder is not available or not writable:\n%1$s\n\nInsert the storage, check the storage permission, or choose another saves folder in the launcher.</string>
+    <string name="pref_trackpad_look_title">Q25 Trackpad Swipe to Look</string>
+    <string name="pref_trackpad_look_summary">Swipe the trackpad to look around. Menus still use it as arrow keys.</string>
     <string name="pref_cheats_enabled_title">Enable cheats</string>
     <string name="pref_cheats_enabled_summary">In-game page Options &gt; Scripts &gt; Cheats to get gold.</string>
 

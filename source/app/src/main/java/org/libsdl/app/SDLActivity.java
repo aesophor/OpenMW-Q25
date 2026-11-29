@@ -542,6 +542,10 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
            return false;
         }
 
+        if (sTrackpadLook && handleTrackpadLook(event)) {
+            return true;
+        }
+
         int keyCode = event.getKeyCode();
         // Ignore certain special keys so they're handled by Android
         if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ||
@@ -829,6 +833,86 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
     public static native int isMouseShown();
     public static native void sendRelativeMouseMotion(int x, int y);
     public static native void sendMouseButton(int state, int button);
+
+    // Built-in trackpad (Q25): swipe to look. The trackpad sends a D-pad key tap
+    // per step of finger movement. In gameplay each tap turns the camera by
+    // TRACKPAD_LOOK_STEP mouse units (/256 * camera sensitivity radians, about
+    // 5 degrees at the default sensitivity), eased over a few frames.
+    private static final float TRACKPAD_LOOK_STEP = 32f;
+    private static final float TRACKPAD_LOOK_EASE = 0.45f;
+    private static float sTrackpadPendingX, sTrackpadPendingY;
+    private static boolean sTrackpadFrameQueued;
+    // D-pad keys whose press was used for looking, so their release is too.
+    private static final java.util.HashSet<Integer> sTrackpadLookKeys = new java.util.HashSet<>();
+
+    private static final Choreographer.FrameCallback sTrackpadFrame = new Choreographer.FrameCallback() {
+        @Override
+        public void doFrame(long frameTimeNanos) {
+            sTrackpadFrameQueued = false;
+            int sendX = trackpadTake(true);
+            int sendY = trackpadTake(false);
+            if (sendX != 0 || sendY != 0)
+                sendRelativeMouseMotion(sendX, sendY);
+            if (sTrackpadPendingX != 0f || sTrackpadPendingY != 0f) {
+                sTrackpadFrameQueued = true;
+                Choreographer.getInstance().postFrameCallback(this);
+            }
+        }
+    };
+
+    /** Takes this frame's share of the pending motion on one axis. */
+    private static int trackpadTake(boolean xAxis) {
+        float pending = xAxis ? sTrackpadPendingX : sTrackpadPendingY;
+        int send = (int) (pending * TRACKPAD_LOOK_EASE);
+        if (send == 0)
+            send = (int) pending; // finish the last whole units
+        pending -= send;
+        if (Math.abs(pending) < 1f)
+            pending = 0f;
+        if (xAxis) sTrackpadPendingX = pending; else sTrackpadPendingY = pending;
+        return send;
+    }
+
+    /**
+     * In gameplay (no menu open) the built-in trackpad's D-pad taps turn the
+     * camera. Menus keep them as D-pad keys for navigation.
+     *
+     * @return true when the event was used to look around
+     */
+    static boolean handleTrackpadLook(KeyEvent event) {
+        int keyCode = event.getKeyCode();
+        float dx = 0f, dy = 0f;
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_DPAD_LEFT: dx = -1f; break;
+            case KeyEvent.KEYCODE_DPAD_RIGHT: dx = 1f; break;
+            case KeyEvent.KEYCODE_DPAD_UP: dy = -1f; break;
+            case KeyEvent.KEYCODE_DPAD_DOWN: dy = 1f; break;
+            default: return false;
+        }
+
+        if (event.getAction() == KeyEvent.ACTION_UP)
+            return sTrackpadLookKeys.remove(keyCode);
+        if (event.getAction() != KeyEvent.ACTION_DOWN)
+            return false;
+
+        InputDevice device = event.getDevice();
+        if (device == null || device.getKeyboardType() != InputDevice.KEYBOARD_TYPE_ALPHABETIC)
+            return false;
+        if (Build.VERSION.SDK_INT >= 29 && device.isExternal())
+            return false;
+        // Controller menus hide the cursor, so also ask the engine for open menus.
+        if (isMouseShown() != 0 || EngineCursor.isMenuOpen())
+            return false;
+
+        sTrackpadLookKeys.add(keyCode);
+        sTrackpadPendingX += dx * TRACKPAD_LOOK_STEP;
+        sTrackpadPendingY += dy * TRACKPAD_LOOK_STEP;
+        if (!sTrackpadFrameQueued) {
+            sTrackpadFrameQueued = true;
+            Choreographer.getInstance().postFrameCallback(sTrackpadFrame);
+        }
+        return true;
+    }
 
     public static native void omwSurfaceDestroyed();
     public static native void omwSurfaceRecreated();
@@ -1496,6 +1580,8 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
     public static volatile boolean sHandheldMode = false;
     /** Launcher Swipe to look: a finger on free screen space turns the camera in gameplay. */
     public static volatile boolean sSwipeToLook = false;
+    /** Launcher Q25 trackpad swipe to look: the built-in trackpad turns the camera in gameplay. */
+    public static volatile boolean sTrackpadLook = true;
     /** Whether the overlay pointer is drawn while the engine cursor is up. */
     public static volatile boolean sPointerShown = false;
     /** L3 showed the pointer; the engine reports its cursor a frame later. */
