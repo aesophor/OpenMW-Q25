@@ -1,0 +1,27 @@
+--- a/apps/openmw/mwgui/waitdialog.cpp	2026-11-29 14:59:22.650616071 +0800
++++ b/apps/openmw/mwgui/waitdialog.cpp	2026-11-29 14:59:22.667512302 +0800
+@@ -358,10 +358,20 @@
+             onUntilHealedButtonClicked(mUntilHealedButton);
+             MWBase::Environment::get().getWindowManager()->playSound(ESM::RefId::stringRefId("Menu Click"));
+         }
+-        else if (arg.button == SDL_CONTROLLER_BUTTON_DPAD_LEFT)
+-            MWBase::Environment::get().getWindowManager()->injectKeyPress(MyGUI::KeyCode::ArrowDown, 0, false);
+-        else if (arg.button == SDL_CONTROLLER_BUTTON_DPAD_RIGHT)
+-            MWBase::Environment::get().getWindowManager()->injectKeyPress(MyGUI::KeyCode::ArrowUp, 0, false);
++        // Move the slider directly: injecting arrow keys only works while one of
++        // the buttons holds key focus, which is not the case when the D-pad press
++        // itself came from an arrow key.
++        else if (arg.button == SDL_CONTROLLER_BUTTON_DPAD_LEFT || arg.button == SDL_CONTROLLER_BUTTON_DPAD_DOWN)
++        {
++            mHourSlider->setScrollPosition(std::max(static_cast<int>(mHourSlider->getScrollPosition()) - 1, 0));
++            onHourSliderChangedPosition(mHourSlider, mHourSlider->getScrollPosition());
++        }
++        else if (arg.button == SDL_CONTROLLER_BUTTON_DPAD_RIGHT || arg.button == SDL_CONTROLLER_BUTTON_DPAD_UP)
++        {
++            mHourSlider->setScrollPosition(
++                std::min(mHourSlider->getScrollPosition() + 1, mHourSlider->getScrollRange() - 1));
++            onHourSliderChangedPosition(mHourSlider, mHourSlider->getScrollPosition());
++        }
+         else if (arg.button == SDL_CONTROLLER_BUTTON_LEFTSHOULDER)
+         {
+             mHourSlider->setScrollPosition(0);
