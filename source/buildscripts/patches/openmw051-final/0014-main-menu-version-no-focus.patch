@@ -1,0 +1,11 @@
+--- a/apps/openmw/mwgui/mainmenu.cpp	2026-11-29 15:14:23.310144834 +0800
++++ b/apps/openmw/mwgui/mainmenu.cpp	2026-11-29 15:14:23.462434674 +0800
+@@ -102,6 +102,8 @@
+     {
+         getWidget(mVersionText, "VersionText");
+         mVersionText->setCaption(versionDescription);
++        // A label only: keep Tab / D-pad focus cycling on the menu buttons.
++        mVersionText->setNeedKeyFocus(false);
+ 
+         constexpr VFS::Path::NormalizedView menuBackgroundVideo("video/menu_background.bik");
+ 
