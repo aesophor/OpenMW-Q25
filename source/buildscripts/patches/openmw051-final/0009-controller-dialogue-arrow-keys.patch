@@ -1,0 +1,54 @@
+--- a/apps/openmw/mwgui/windowmanagerimp.cpp	2026-11-29 11:11:43.338693389 +0800
++++ b/apps/openmw/mwgui/windowmanagerimp.cpp	2026-11-29 11:11:43.356680435 +0800
+@@ -20,6 +20,7 @@
+ #include <LinearMath/btQuickprof.h>
+ 
+ #include <SDL_clipboard.h>
++#include <SDL_gamecontroller.h>
+ #include <SDL_keyboard.h>
+ 
+ #include <components/debug/debuglog.hpp>
+@@ -2556,6 +2557,43 @@
+ 
+     bool WindowManager::injectKeyPress(MyGUI::KeyCode key, unsigned int text, bool repeat)
+     {
++        // Controller menus: the dialogue window only navigates topics and answer
++        // choices with the D-pad, so arrow keys and Enter act as D-pad and A there.
++        if (Settings::gui().mControllerMenus && isGuiMode())
++        {
++            WindowBase* topWin = getActiveControllerWindow();
++            if (topWin && topWin->isVisible() && dynamic_cast<DialogueWindow*>(topWin) != nullptr)
++            {
++                int button = -1;
++                switch (key.getValue())
++                {
++                    case MyGUI::KeyCode::ArrowUp:
++                        button = SDL_CONTROLLER_BUTTON_DPAD_UP;
++                        break;
++                    case MyGUI::KeyCode::ArrowDown:
++                        button = SDL_CONTROLLER_BUTTON_DPAD_DOWN;
++                        break;
++                    case MyGUI::KeyCode::Return:
++                    case MyGUI::KeyCode::NumpadEnter:
++                        if (repeat)
++                            return true;
++                        button = SDL_CONTROLLER_BUTTON_A;
++                        break;
++                    default:
++                        break;
++                }
++                if (button != -1)
++                {
++                    SDL_ControllerButtonEvent arg{};
++                    arg.type = SDL_CONTROLLERBUTTONDOWN;
++                    arg.button = static_cast<Uint8>(button);
++                    arg.state = SDL_PRESSED;
++                    topWin->onControllerButtonEvent(arg);
++                    return true;
++                }
++            }
++        }
++
+         if (!mKeyboardNavigation->injectKeyPress(key, text, repeat))
+         {
+             MyGUI::Widget* focus = MyGUI::InputManager::getInstance().getKeyFocusWidget();
