@@ -1,0 +1,135 @@
+--- a/apps/openmw/mwgui/bookpage.cpp	2026-11-29 14:03:07.772676318 +0800
++++ b/apps/openmw/mwgui/bookpage.cpp	2026-11-29 14:03:07.933674042 +0800
+@@ -1,5 +1,8 @@
+ #include "bookpage.hpp"
+ 
++#include <algorithm>
++#include <cmath>
++
+ #include <optional>
+ 
+ #include "MyGUI_FactoryManager.h"
+@@ -10,16 +13,40 @@
+ 
+ #include <components/misc/utf8stream.hpp>
+ #include <components/sceneutil/depth.hpp>
++#include <components/settings/settings.hpp>
+ #include <components/settings/values.hpp>
+ 
+ namespace
+ {
++    // [GUI] book text scale also enlarges journal text (the "Journalbook" fonts);
++    // dialogue history uses normal fonts and keeps its size.
++    float bookTextScale()
++    {
++        static const float scale = [] {
++            try
++            {
++                return std::clamp(Settings::Manager::getFloat("book text scale", "GUI"), 0.5f, 3.f);
++            }
++            catch (const std::exception&)
++            {
++                return 1.f;
++            }
++        }();
++        return scale;
++    }
++
++    float fontTextScale(MyGUI::IFont* font)
++    {
++        return font->getResourceName().starts_with("Journalbook ") ? bookTextScale() : 1.f;
++    }
++
+     std::optional<MyGUI::GlyphInfo> getGlyphInfo(MyGUI::IFont* font, MyGUI::Char ch)
+     {
+         const MyGUI::GlyphInfo* gi = font->getGlyphInfo(ch);
+         if (!gi)
+             return {};
+-        const float scale = font->getDefaultHeight() / static_cast<float>(Settings::gui().mFontSize);
++        const float scale = font->getDefaultHeight()
++            / (static_cast<float>(Settings::gui().mFontSize) * fontTextScale(font));
+         MyGUI::GlyphInfo info = *gi;
+         info.bearingX /= scale;
+         info.bearingY /= scale;
+@@ -631,7 +658,12 @@
+             if (mPartialWhitespace.empty() && mPartialWord.empty())
+                 return;
+ 
+-            const int fontHeight = Settings::gui().mFontSize;
++            float textScale = 1.f;
++            for (const PartialText& partialText : mPartialWhitespace)
++                textScale = std::max(textScale, fontTextScale(partialText.mStyle->mFont));
++            for (const PartialText& partialText : mPartialWord)
++                textScale = std::max(textScale, fontTextScale(partialText.mStyle->mFont));
++            const int fontHeight = static_cast<int>(std::lround(Settings::gui().mFontSize * textScale));
+             int spaceWidth = 0;
+             int wordWidth = 0;
+ 
+--- a/apps/openmw/mwgui/formatting.cpp	2026-11-29 13:20:03.544789360 +0800
++++ b/apps/openmw/mwgui/formatting.cpp	2026-11-29 13:22:35.771510133 +0800
+@@ -1,6 +1,8 @@
+ #include "formatting.hpp"
+ 
++#include <algorithm>
+ #include <charconv>
++#include <cmath>
+ #include <system_error>
+ 
+ #include <MyGUI_EditBox.h>
+@@ -14,6 +16,7 @@
+ #include <components/misc/resourcehelpers.hpp>
+ #include <components/misc/strings/algorithm.hpp>
+ #include <components/resource/resourcesystem.hpp>
++#include <components/settings/settings.hpp>
+ #include <components/settings/values.hpp>
+ #include <components/vfs/manager.hpp>
+ 
+@@ -22,6 +25,31 @@
+ 
+ namespace MWGui::Formatting
+ {
++    namespace
++    {
++        // [GUI] book text scale (Android launcher: Interface > Book Text Size) enlarges
++        // book and scroll text; pages hold fewer lines.
++        float bookTextScale()
++        {
++            static const float scale = [] {
++                try
++                {
++                    return std::clamp(Settings::Manager::getFloat("book text scale", "GUI"), 0.5f, 3.f);
++                }
++                catch (const std::exception&)
++                {
++                    return 1.f;
++                }
++            }();
++            return scale;
++        }
++
++        int bookLineHeight()
++        {
++            return static_cast<int>(std::lround(Settings::gui().mFontSize * bookTextScale()));
++        }
++    }
++
+     /* BookTextParser */
+     BookTextParser::BookTextParser(const std::string& text, bool shrinkTextAtLastTag)
+         : mIndex(0)
+@@ -489,6 +517,7 @@
+         box->setTextAlign(mBlockStyle.mAlign);
+         box->setTextColour(mTextStyle.mColour);
+         box->setFontName(mTextStyle.mFont);
++        box->setFontHeight(bookLineHeight());
+         box->setCaption(MyGUI::TextIterator::toTagsString(text));
+         box->setSize(box->getSize().width, box->getTextSize().height);
+         mEditBox = box;
+@@ -502,7 +531,7 @@
+     int TextElement::pageSplit()
+     {
+         // split lines
+-        const int lineHeight = Settings::gui().mFontSize;
++        const int lineHeight = bookLineHeight();
+         unsigned int lastLine = (mPaginator.getStartTop() + mPaginator.getPageHeight() - mPaginator.getCurrentTop());
+         if (lineHeight > 0)
+             lastLine /= lineHeight;

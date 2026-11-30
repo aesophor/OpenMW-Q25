@@ -22,6 +22,7 @@
     <string name="pref_gamma">Gamma</string>
     <string name="pref_uiScaling">UI-Skalierungsfaktor</string>
     <string name="pref_font_size">Schriftgröße</string>
+    <string name="pref_book_text_size">Buchtextgröße</string>
     <string name="pref_truetype_fonts_title">Scharfe Schriften</string>
     <string name="pref_truetype_fonts_summary">Scharfe Schriften in jeder Größe. Ab Größe 18 nötig.</string>
     <string name="uiScaling_auto">Automatisch (%1$.2f)</string>

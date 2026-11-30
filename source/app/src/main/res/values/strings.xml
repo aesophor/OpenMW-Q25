@@ -78,6 +78,23 @@
     <string name="pref_gamma">Gamma</string>
     <string name="pref_uiScaling">UI Scaling Factor</string>
     <string name="pref_font_size">Font Size</string>
+    <string name="pref_book_text_size">Book Text Size</string>
+    <string-array name="pref_book_text_size_entries" translatable="false">
+        <item>100%</item>
+        <item>120%</item>
+        <item>140%</item>
+        <item>160%</item>
+        <item>180%</item>
+        <item>200%</item>
+    </string-array>
+    <string-array name="pref_book_text_size_values" translatable="false">
+        <item>1.0</item>
+        <item>1.2</item>
+        <item>1.4</item>
+        <item>1.6</item>
+        <item>1.8</item>
+        <item>2.0</item>
+    </string-array>
     <string name="pref_truetype_fonts_title">Sharp Fonts</string>
     <string name="pref_truetype_fonts_summary">Sharp fonts at every size. Needed above size 18.</string>
     <string-array name="pref_font_size_values" translatable="false">

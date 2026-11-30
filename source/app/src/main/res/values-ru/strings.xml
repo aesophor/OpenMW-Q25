@@ -22,6 +22,7 @@
     <string name="pref_gamma">Гамма</string>
     <string name="pref_uiScaling">Масштаб интерфейса</string>
     <string name="pref_font_size">Размер шрифта</string>
+    <string name="pref_book_text_size">Размер текста книг</string>
     <string name="pref_truetype_fonts_title">Чёткие шрифты</string>
     <string name="pref_truetype_fonts_summary">Чёткие шрифты любого размера. Нужны для размеров больше 18.</string>
     <string name="uiScaling_auto">Авто (%1$.2f)</string>

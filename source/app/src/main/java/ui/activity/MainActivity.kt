@@ -2541,9 +2541,12 @@ class MainActivity : AppCompatActivity() {
                 updateSettingsSection(
                     File(Constants.USER_CONFIG, "settings.cfg"),
                     "GUI",
-                    linkedMapOf("font size" to FontSizeOverride.engineSize(
-                        prefs.getString("pref_font_size", "16")?.toIntOrNull() ?: 16
-                    ).toString())
+                    linkedMapOf(
+                        "font size" to FontSizeOverride.engineSize(
+                            prefs.getString("pref_font_size", "16")?.toIntOrNull() ?: 16
+                        ).toString(),
+                        "book text scale" to (prefs.getString("pref_book_text_size", "1.4") ?: "1.4")
+                    )
                 )
 
                 configureDefaultsBin(mapOf(
