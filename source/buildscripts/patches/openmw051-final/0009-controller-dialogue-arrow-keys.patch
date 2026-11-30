@@ -1,5 +1,5 @@
---- a/apps/openmw/mwgui/windowmanagerimp.cpp	2026-11-29 11:33:51.838845483 +0800
-+++ b/apps/openmw/mwgui/windowmanagerimp.cpp	2026-11-29 11:33:51.857272775 +0800
+--- a/apps/openmw/mwgui/windowmanagerimp.cpp	2026-11-29 13:44:04.113110587 +0800
++++ b/apps/openmw/mwgui/windowmanagerimp.cpp	2026-11-29 13:44:04.256240468 +0800
 @@ -9,6 +9,7 @@
  #include <osgViewer/Viewer>
  
@@ -16,7 +16,7 @@
  #include <SDL_keyboard.h>
  
  #include <components/debug/debuglog.hpp>
-@@ -2556,6 +2558,50 @@
+@@ -2556,6 +2558,56 @@
  
      bool WindowManager::injectKeyPress(MyGUI::KeyCode key, unsigned int text, bool repeat)
      {
@@ -24,7 +24,10 @@
 +        // choices, the inventory grid...), which arrow keys and Enter cannot
 +        // reach. Outside text fields, send them to the active window as D-pad
 +        // and A first; keys it does not use keep their keyboard behaviour.
-+        if (Settings::gui().mControllerMenus && isGuiMode()
++        // Some windows answer the D-pad by injecting arrow keys themselves (save
++        // list, alchemy, wait...); those must take the keyboard path, not loop.
++        static bool sTranslatingKey = false;
++        if (!sTranslatingKey && Settings::gui().mControllerMenus && isGuiMode()
 +            && !dynamic_cast<MyGUI::EditBox*>(MyGUI::InputManager::getInstance().getKeyFocusWidget()))
 +        {
 +            WindowBase* topWin = getActiveControllerWindow();
@@ -59,7 +62,10 @@
 +                arg.button = static_cast<Uint8>(button);
 +                arg.state = SDL_PRESSED;
 +                setCursorActive(false);
-+                if (topWin->onControllerButtonEvent(arg))
++                sTranslatingKey = true;
++                const bool handled = topWin->onControllerButtonEvent(arg);
++                sTranslatingKey = false;
++                if (handled)
 +                    return true;
 +            }
 +        }
