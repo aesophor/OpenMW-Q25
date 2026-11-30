@@ -1,0 +1,16 @@
+--- a/apps/openmw/mwlua/luamanagerimp.cpp
++++ b/apps/openmw/mwlua/luamanagerimp.cpp
+@@ -397,6 +397,13 @@
+         mGlobalScriptsStarted = false;
+         mNewGameStarted = false;
+         mDelayedUiModeChangedArg = std::nullopt;
++        // Actions queued by the previous game hold pointers into its (now destroyed) cells;
++        // applying them after a load crashes in CellStore::moveFrom.
++        if (!mApplyingDelayedActions)
++        {
++            mActionQueue.clear();
++            mTeleportPlayerAction.reset();
++        }
+         if (!mPlayer.isEmpty())
+         {
+             mPlayer.getCellRef().unsetRefNum();
