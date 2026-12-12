@@ -203,6 +203,7 @@
     <string name="legacy_storage_migration_no_space_message">%1$s에 있는 저장 파일과 설정을 옮기려면 여유 공간 %2$s가 필요합니다. 이전 폴더는 변경하지 않았습니다. 공간을 확보한 뒤 OpenMW를 다시 실행하세요.</string>
     <string name="legacy_storage_migration_failed_message">%1$s에 있는 저장 파일과 설정을 옮기지 못했습니다(%2$s). 이전 폴더는 변경하지 않았습니다. OpenMW를 다시 실행하여 다시 시도하세요.</string>
     <string name="pref_font_size">글꼴 크기</string>
+    <string name="pref_book_text_size">책 글자 크기</string>
     <string name="pref_truetype_fonts_title">선명한 글꼴</string>
     <string name="pref_truetype_fonts_summary">모든 크기에서 선명한 글꼴을 사용합니다. 18보다 큰 글꼴 크기에 필요합니다.</string>
     <string name="pref_handheld_mode_title">휴대용 게임기 모드</string>
@@ -218,6 +219,8 @@
     <string name="user_data_dir_error_title">세이브 폴더 변경 실패</string>
     <string name="user_data_dir_error_message">OpenMW가 다음 폴더에 쓸 수 없습니다:\n%1$s\n(%2$s)\n\n이전 세이브 폴더를 계속 사용합니다.</string>
     <string name="user_data_dir_unavailable">세이브 폴더를 사용할 수 없거나 쓰기 권한이 없습니다:\n%1$s\n\n저장 장치를 연결하거나 저장소 권한을 확인하고, 런처에서 다른 세이브 폴더를 선택하세요.</string>
+    <string name="pref_trackpad_look_title">Q25 트랙패드 스와이프로 시점 이동</string>
+    <string name="pref_trackpad_look_summary">트랙패드를 스와이프하여 주변을 둘러봅니다. 메뉴에서는 계속 방향키로 사용됩니다.</string>
     <string name="pref_cheats_enabled_title">치트 사용</string>
     <string name="pref_cheats_enabled_summary">게임 내 옵션 &gt; 스크립트 &gt; 치트에서 골드를 얻을 수 있습니다.</string>
     <string name="launcher_play">게임 시작</string>
