@@ -68,6 +68,11 @@ import android.util.Base64
 import android.content.res.Configuration
 
 class MainActivity : AppCompatActivity() {
+
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(utils.Utils.launcherContext(newBase))
+    }
+
     private lateinit var prefs: SharedPreferences
 
     // v14.3 Skip GUI launch + v14.4 no-flash behavior restored in v14.6.2

@@ -37,6 +37,11 @@ import mods.database
 
 class ModsActivity : AppCompatActivity() {
 
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(utils.Utils.launcherContext(newBase))
+    }
+
+
     val mPluginAdapter = ModsAdapter()
     val mResourceAdapter = ModsAdapter()
     val mDirAdapter = ModsAdapter()

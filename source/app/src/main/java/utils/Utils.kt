@@ -25,6 +25,16 @@ import android.view.View
 import com.libopenmw.openmw.BuildConfig
 
 object Utils {
+    /** Launcher text is drawn at this fraction of the system font size. */
+    const val LAUNCHER_FONT_SCALE = 0.9f
+
+    /** [base] with the launcher's smaller font scale, for attachBaseContext. */
+    fun launcherContext(base: android.content.Context): android.content.Context {
+        val config = android.content.res.Configuration(base.resources.configuration)
+        config.fontScale = base.resources.configuration.fontScale * LAUNCHER_FONT_SCALE
+        return base.createConfigurationContext(config)
+    }
+
     fun hideAndroidControls(activity: Activity) {
         // The Automotive flavor renders inside the app area reserved by AAOS.
         // The Mobile flavor retains the existing immersive fullscreen behavior.

@@ -137,6 +137,11 @@ class FragmentGameSettings : PreferenceFragment() {
  */
 abstract class LauncherSettingsActivity : AppCompatActivity() {
 
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(utils.Utils.launcherContext(newBase))
+    }
+
+
     abstract fun createFragment(): android.app.Fragment
 
     override fun onCreate(savedInstanceState: Bundle?) {

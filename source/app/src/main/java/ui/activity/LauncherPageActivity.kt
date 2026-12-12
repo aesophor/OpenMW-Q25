@@ -33,6 +33,11 @@ import ui.launcher.LauncherStyle
  */
 class LauncherPageActivity : AppCompatActivity() {
 
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(utils.Utils.launcherContext(newBase))
+    }
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val pageTitle = intent.getStringExtra(EXTRA_TITLE).orEmpty()
