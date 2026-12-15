@@ -53,12 +53,11 @@ class LauncherHomeView(context: Context, private val actions: Actions) : LinearL
     private fun dp(value: Int) = LauncherStyle.dp(context, value)
     private fun s(id: Int) = context.getString(id)
 
-    private val wide = context.resources.configuration.screenWidthDp >= 560
     // The header row (icon, name, version, Play) needs less room than the cards below.
     private val wideHeader = context.resources.configuration.screenWidthDp >= 400
 
     val playButton: TextView = LauncherStyle.button(context, s(R.string.launcher_play), primary = true) { actions.play() }.apply {
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, LauncherStyle.PLAY_TEXT_SP)
         setPadding(dp(26), 0, dp(26), 0)
     }
     private val updateButton: TextView = LauncherStyle.button(context, s(R.string.launcher_up_to_date)) { actions.openReleases() }.apply {
@@ -66,26 +65,18 @@ class LauncherHomeView(context: Context, private val actions: Actions) : LinearL
     }
     private val versionLabel = LauncherStyle.text(context, "", 15f, false)
 
-    private val badge = LauncherStyle.text(context, "", 12f, true).apply {
-        letterSpacing = 0.08f
+    private val badge = LauncherStyle.text(context, "", 11f, false).apply {
+        typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         setPadding(dp(7), dp(2), dp(7), dp(2))
     }
-    private val gameDataDetail = LauncherStyle.text(context, "", 14f, false).apply {
-        setPadding(0, dp(3), 0, 0)
+    private val gameDataDetail = LauncherStyle.text(context, "", 13f, false).apply {
+        setPadding(0, dp(2), 0, 0)
     }
-    private val autoButton: TextView = LauncherStyle.button(context, "") { actions.findGameFolder() }.apply {
-        LauncherStyle.setTwoLines(this, context.getString(R.string.launcher_auto_search),
-            context.getString(R.string.launcher_auto_search_summary))
-    }
-
     init {
         orientation = VERTICAL
-        setBackgroundColor(LauncherStyle.PANEL)
+        background = LauncherStyle.panelBackground()
 
-        // Gold line along the top, as on the CubeEvil4 menu window.
-        addView(View(context).apply { setBackgroundColor(LauncherStyle.GOLD) }, LayoutParams(LayoutParams.MATCH_PARENT, dp(2)))
         addView(header(), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
-        addView(separator(), LayoutParams(LayoutParams.MATCH_PARENT, dp(1)))
 
         val scroll = ScrollView(context).apply {
             isFillViewport = true
@@ -94,14 +85,11 @@ class LauncherHomeView(context: Context, private val actions: Actions) : LinearL
         addView(scroll, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
     }
 
-    private fun separator() = View(context).apply { setBackgroundColor(LauncherStyle.BORDER) }
-
     private fun header(): View {
         val mark = TextView(context).apply {
             text = "OpenMW"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
-            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
-            letterSpacing = 0.06f
+            typeface = Typeface.DEFAULT_BOLD
             setTextColor(LauncherStyle.INK)
             maxLines = 1
         }
@@ -165,13 +153,13 @@ class LauncherHomeView(context: Context, private val actions: Actions) : LinearL
         addView(gameDataCard())
 
         addView(LauncherStyle.sectionLabel(context, s(R.string.launcher_section_settings)))
-        val tiles = EqualGrid(context, maxColumns = 3, minCellWidthDp = 220)
-        tiles.addView(LauncherStyle.tile(context, s(R.string.pref_game_settings_title), s(R.string.launcher_tile_game_settings_summary)) { actions.openGameSettings() })
-        tiles.addView(LauncherStyle.tile(context, s(R.string.launcher_tile_graphics), s(R.string.launcher_tile_graphics_summary)) { actions.openGraphics() })
-        tiles.addView(LauncherStyle.tile(context, s(R.string.launcher_tile_controls), s(R.string.launcher_tile_controls_summary)) { actions.openControls() })
-        tiles.addView(LauncherStyle.tile(context, s(R.string.launcher_tile_audio), s(R.string.launcher_tile_audio_summary)) { actions.openAudio() })
-        tiles.addView(LauncherStyle.tile(context, s(R.string.launcher_tile_mods), s(R.string.launcher_tile_mods_summary)) { actions.openMods() })
-        tiles.addView(LauncherStyle.tile(context, s(R.string.launcher_tile_help), s(R.string.launcher_tile_help_summary)) { actions.openHelp() })
+        val tiles = LauncherStyle.card(context)
+        LauncherStyle.addRow(tiles, LauncherStyle.tile(context, s(R.string.pref_game_settings_title), s(R.string.launcher_tile_game_settings_summary)) { actions.openGameSettings() })
+        LauncherStyle.addRow(tiles, LauncherStyle.tile(context, s(R.string.launcher_tile_graphics), s(R.string.launcher_tile_graphics_summary)) { actions.openGraphics() })
+        LauncherStyle.addRow(tiles, LauncherStyle.tile(context, s(R.string.launcher_tile_controls), s(R.string.launcher_tile_controls_summary)) { actions.openControls() })
+        LauncherStyle.addRow(tiles, LauncherStyle.tile(context, s(R.string.launcher_tile_audio), s(R.string.launcher_tile_audio_summary)) { actions.openAudio() })
+        LauncherStyle.addRow(tiles, LauncherStyle.tile(context, s(R.string.launcher_tile_mods), s(R.string.launcher_tile_mods_summary)) { actions.openMods() })
+        LauncherStyle.addRow(tiles, LauncherStyle.tile(context, s(R.string.launcher_tile_help), s(R.string.launcher_tile_help_summary)) { actions.openHelp() })
         addView(tiles, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
     }
 
@@ -179,32 +167,27 @@ class LauncherHomeView(context: Context, private val actions: Actions) : LinearL
         val title = LinearLayout(context).apply {
             orientation = HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(LauncherStyle.text(context, s(R.string.launcher_game_data_title), 18f, true))
-            addView(badge, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8) })
+            addView(LauncherStyle.text(context, s(R.string.launcher_game_data_title), 16f, true))
+            addView(badge, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = dp(10) })
         }
         val info = LinearLayout(context).apply {
             orientation = VERTICAL
             addView(title)
             addView(gameDataDetail)
         }
-        val buttons = EqualGrid(context, maxColumns = 2, minCellWidthDp = 140).apply {
-            addView(LauncherStyle.button(context, s(R.string.launcher_choose_folder)) { actions.chooseGameFolder() })
-            addView(autoButton)
+        // The name and folder at the left, "Choose folder" at the right.
+        val choose = LauncherStyle.button(context, s(R.string.launcher_choose_folder)) { actions.chooseGameFolder() }.apply {
+            minHeight = dp(52)
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16f)
+            setPadding(dp(18), 0, dp(18), 0)
         }
-
         return LinearLayout(context).apply {
-            background = LauncherStyle.shape(context, LauncherStyle.CARD, LauncherStyle.BORDER)
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-            if (wide) {
-                orientation = HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                addView(info, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(12) })
-                addView(buttons, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
-            } else {
-                orientation = VERTICAL
-                addView(info)
-                addView(buttons, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
-            }
+            background = LauncherStyle.shape(context, LauncherStyle.CARD_FILL, LauncherStyle.BORDER, LauncherStyle.CARD_RADIUS)
+            setPadding(dp(18), dp(12), dp(12), dp(12))
+            orientation = HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(info, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(12) })
+            addView(choose, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
         }
     }
 
@@ -222,7 +205,7 @@ class LauncherHomeView(context: Context, private val actions: Actions) : LinearL
         updateButton.text = s(if (older) R.string.launcher_update else R.string.launcher_up_to_date)
         updateButton.setTextColor(LauncherStyle.INK)
         updateButton.background = if (older)
-            LauncherStyle.background(context, LauncherStyle.UPDATE_RED, LauncherStyle.UPDATE_RED_EDGE, pressed = LauncherStyle.UPDATE_RED)
+            LauncherStyle.background(context, LauncherStyle.UPDATE_RED, LauncherStyle.UPDATE_RED_EDGE)
         else
             LauncherStyle.shape(context, LauncherStyle.UPDATE_GREEN, LauncherStyle.UPDATE_GREEN_EDGE)
         updateButton.isEnabled = older
@@ -235,13 +218,11 @@ class LauncherHomeView(context: Context, private val actions: Actions) : LinearL
         when (status) {
             GameDataStatus.FOUND -> {
                 badge.text = s(R.string.launcher_status_found).uppercase()
-                badge.setTextColor(LauncherStyle.OK_TEXT)
-                badge.background = LauncherStyle.shape(context, LauncherStyle.OK_FILL, LauncherStyle.OK_EDGE, radius = 4)
+                LauncherStyle.tag(context, badge, LauncherStyle.OK_FILL, LauncherStyle.OK_TEXT)
             }
             GameDataStatus.MISSING, GameDataStatus.NOT_CHOSEN -> {
                 badge.text = s(if (status == GameDataStatus.MISSING) R.string.launcher_status_missing else R.string.launcher_status_not_chosen).uppercase()
-                badge.setTextColor(LauncherStyle.WARN_TEXT)
-                badge.background = LauncherStyle.shape(context, LauncherStyle.WARN_FILL, LauncherStyle.UPDATE_RED_EDGE, radius = 4)
+                LauncherStyle.tag(context, badge, LauncherStyle.WARN_FILL, LauncherStyle.WARN_TEXT)
             }
         }
         gameDataDetail.text = detail

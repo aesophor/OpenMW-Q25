@@ -1,41 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#1C1712</color>
-    <color name="colorPrimaryDark">#120F0B</color>
-    <color name="colorAccent">#C9A465</color>
+    <color name="colorPrimary">#1A1D27</color>
+    <color name="colorPrimaryDark">#0E1017</color>
+    <color name="colorAccent">#E2B155</color>
 
-    <color name="modItemBackgroundColor">#1C1712</color>
-    <color name="modItemSelectedColor">#3A2D1A</color>
-    <color name="modItemTextColor">#EFE6D4</color>
+    <color name="modItemBackgroundColor">#1A1D27</color>
+    <color name="modItemSelectedColor">#3B3019</color>
+    <color name="modItemTextColor">#F2F2F5</color>
 
-    <color name="statusBarColor">#120F0B</color>
+    <color name="statusBarColor">#0E1017</color>
 
     <!-- Launcher palette (see ui.launcher.LauncherStyle) -->
-    <color name="launcherPanel">#120F0C</color>
-    <color name="launcherSurface">#1C1712</color>
-    <color name="launcherBorder">#352C22</color>
-    <color name="launcherInk">#EFE6D4</color>
-    <color name="launcherMuted">#B0A28A</color>
+    <color name="launcherPanel">#0E1017</color>
+    <color name="launcherSurface">#1A1D27</color>
+    <color name="launcherBorder">#2B303D</color>
+    <color name="launcherInk">#F2F2F5</color>
+    <color name="launcherMuted">#9AA0AE</color>
 
     <!-- Storage Chooser -->
     <array name="default_light">
         <!-- Overview -->
-        <item>#120F0B</item> <!--  Top Header bg -->
-        <item>#EFE6D4</item> <!-- header text   -->
-        <item>#120F0C</item> <!-- list bg  -->
-        <item>#EFE6D4</item> <!--  storage list name text  -->
-        <item>#C9A465</item> <!-- free space text  -->
-        <item>#B0A28A</item> <!-- memory bar -->
+        <item>#0E1017</item> <!--  Top Header bg -->
+        <item>#F2F2F5</item> <!-- header text   -->
+        <item>#0E1017</item> <!-- list bg  -->
+        <item>#F2F2F5</item> <!--  storage list name text  -->
+        <item>#E2B155</item> <!-- free space text  -->
+        <item>#9AA0AE</item> <!-- memory bar -->
 
         <!-- secondary dialog colors -->
-        <item>#C9A465</item> <!-- folder icon color -->
-        <item>#1C1712</item> <!-- list bg -->
-        <item>#EFE6D4</item> <!-- list text -->
-        <item>#EFE6D4</item> <!-- address bar text color -->
+        <item>#E2B155</item> <!-- folder icon color -->
+        <item>#1A1D27</item> <!-- list bg -->
+        <item>#F2F2F5</item> <!-- list text -->
+        <item>#F2F2F5</item> <!-- address bar text color -->
         <item>@color/chevronBgColor</item> <!-- new folder hint tint -->
-        <item>#C9A465</item> <!-- select button color -->
-        <item>#3A2D1A</item> <!-- new folder layour bg -->
-        <item>#3A2D1A</item> <!-- new multi fab -->
-        <item>#1C1712</item> <!-- new multi fab -->
+        <item>#E2B155</item> <!-- select button color -->
+        <item>#3B3019</item> <!-- new folder layour bg -->
+        <item>#3B3019</item> <!-- new multi fab -->
+        <item>#1A1D27</item> <!-- new multi fab -->
     </array>
 </resources>

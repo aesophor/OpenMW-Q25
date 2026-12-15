@@ -44,7 +44,7 @@ class LauncherPageActivity : AppCompatActivity() {
         title = pageTitle
 
         val container = FrameLayout(this).apply { id = R.id.settings_frame }
-        setContentView(LauncherStyle.pageFrame(this, pageTitle, onBack = { finish() }, onPlay = { play(this) }, content = container))
+        setContentView(LauncherStyle.pageFrame(this, pageTitle, onBack = { finish() }, content = container))
 
         if (savedInstanceState == null) {
             val categories = intent.getStringArrayListExtra(EXTRA_CATEGORIES) ?: arrayListOf()

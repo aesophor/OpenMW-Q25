@@ -21,18 +21,13 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.preference.EditTextPreference
 import android.preference.ListPreference
 import android.preference.Preference
 import android.preference.PreferenceCategory
 import android.preference.PreferenceGroup
 import android.preference.TwoStatePreference
-import android.text.SpannableStringBuilder
-import android.text.Spanned
 import android.text.TextUtils
-import android.text.style.ForegroundColorSpan
-import android.text.style.StyleSpan
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -52,16 +47,16 @@ import kotlin.math.roundToInt
  * from the XML stay the model (keys, stored values, dependencies and dialogs are
  * unchanged); only their presentation is new:
  *
- * - a category becomes a section label with a line,
- * - every setting becomes a cell in a two-column grid: its name small on top,
- *   its value large below,
- *   - a switch shows On/Off and is gold while on,
- *   - a choice list has ‹ and › fields to step through the choices, and dots
- *     for the position,
- *   - a [SliderSpec] key has the ‹ and › fields and a slider,
+ * - a category becomes a gold section heading,
+ * - the settings of a group become rows of one rounded card: the name on top,
+ *   the value below, both left-aligned,
+ *   - a switch has a switch at the right, as on the IB2 launcher,
+ *   - a short choice list has its choices side by side as pills at the right;
+ *     a longer one has a dropdown at the right that opens the list,
+ *   - a [SliderSpec] key has a slider and its value at the right,
  *   - a value (folder, resolution, text) opens its dialog,
- * - the explanations of the cells follow the grid as short paragraphs,
- * - entries that open another screen become tiles, up to three side by side.
+ * - each row's explanation sits under its name, as on the IB2 launcher,
+ * - entries that open another screen become rows with a chevron, in one card.
  *
  * On a controller the D-pad moves between cells, A changes or opens a cell, and
  * L1/R1 (Q/E on a keyboard) step a value back and forth.
@@ -96,7 +91,7 @@ class PreferencePageView(
     private fun dp(value: Int) = LauncherStyle.dp(context, value)
 
     init {
-        setBackgroundColor(LauncherStyle.PANEL)
+        background = LauncherStyle.panelBackground()
         // PreferenceFragment binds its adapter to android.R.id.list; keep one, hidden.
         addView(ListView(context).apply {
             id = android.R.id.list
@@ -125,7 +120,6 @@ class PreferencePageView(
     /** A row of the page: a label at the left, its settings below each other at the right. */
     private inner class Group(val label: CharSequence?) {
         val cells = ArrayList<View>()
-        val notes = ArrayList<View>()
     }
 
     private fun buildGroup(parent: LinearLayout, group: PreferenceGroup) {
@@ -136,12 +130,12 @@ class PreferencePageView(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         )
 
-        // Screens that only open other screens (the game settings areas) keep their tile grid.
+        // Screens that only open other screens (the game settings areas): one card of rows.
         fun flushTiles() {
             if (pendingTiles.isEmpty())
                 return
-            val grid = EqualGrid(context, maxColumns = 3, minCellWidthDp = 220)
-            pendingTiles.forEach { grid.addView(navigationTile(it)) }
+            val grid = LauncherStyle.card(context)
+            pendingTiles.forEach { LauncherStyle.addRow(grid, navigationTile(it)) }
             parent.addView(grid, fullWidth().apply {
                 topMargin = dp(4)
                 bottomMargin = dp(4)
@@ -181,14 +175,14 @@ class PreferencePageView(
                 row.cells += navigationTile(preference)
                 continue
             }
-            val (cell, note) = when {
+            val cell = when {
                 preference.key in sliders -> sliderCell(preference, sliders.getValue(preference.key))
                 preference is TwoStatePreference -> toggleCell(preference)
-                preference is ListPreference && (preference.entries?.size ?: 0) >= 2 -> choiceCell(preference)
+                preference is ListPreference && (preference.entries?.size ?: 0) >= 2 ->
+                    if (fitsAsPills(preference.entries)) pillCell(preference) else choiceCell(preference)
                 else -> valueCell(preference)
             }
             row.cells += cell
-            note?.let { row.notes += it }
         }
         flushGroup()
         flushTiles()
@@ -200,26 +194,18 @@ class PreferencePageView(
      */
     private fun groupRow(group: Group): View {
         val wide = context.resources.configuration.screenWidthDp >= 600
+        val card = LauncherStyle.card(context)
+        group.cells.forEach { LauncherStyle.addRow(card, it) }
         val column = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            group.cells.forEachIndexed { index, cell ->
-                val height = if (cell.tag == CELL) dp(LauncherStyle.CONTROL_HEIGHT) else LinearLayout.LayoutParams.WRAP_CONTENT
-                addView(cell, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, height).apply {
-                    if (index > 0) topMargin = dp(LauncherStyle.GAP)
-                })
-            }
-            group.notes.forEach { note ->
-                addView(note, LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { topMargin = dp(8) })
-            }
+            addView(card, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
-        val label = LauncherStyle.text(context, group.label ?: "", 16f, true).apply {
+        val label = LauncherStyle.text(context, group.label ?: "", 14f, true, LauncherStyle.MUTED).apply {
             maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
         }
         return LinearLayout(context).apply {
-            setPadding(0, dp(4), 0, dp(6))
+            setPadding(0, dp(6), 0, dp(6))
             if (wide) {
                 orientation = LinearLayout.HORIZONTAL
                 // The label sits level with the first setting.
@@ -233,7 +219,10 @@ class PreferencePageView(
                 if (!group.label.isNullOrEmpty())
                     addView(label, LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply { bottomMargin = dp(6) })
+                    ).apply {
+                        bottomMargin = dp(6)
+                        marginStart = dp(6)
+                    })
                 addView(column, LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
                 ))
@@ -242,66 +231,65 @@ class PreferencePageView(
     }
 
     /**
-     * One grid cell: the setting's name small on top, its value large below, and
-     * for steppable values a ‹ and a › field at the sides.
+     * One row of a card: the setting's name on top, its explanation and its value
+     * below, all left-aligned; a switch, pills, a dropdown or a slider can take the
+     * value's place at the right.
      */
-    private inner class Cell(title: CharSequence, arrows: Boolean) {
-        val titleView: TextView = LauncherStyle.text(context, title, 14f, true).apply {
-            gravity = Gravity.CENTER
+    private inner class Cell(title: CharSequence) {
+        val titleView: TextView = LauncherStyle.text(context, title, 16f, true).apply {
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
         }
-        val valueView: TextView = LauncherStyle.text(context, "", 18f, true).apply {
-            gravity = Gravity.CENTER
+        /** The setting's explanation under its name, as on the IB2 launcher; hidden when it has none. */
+        val subtitleView: TextView = LauncherStyle.text(context, "", 13f, false).apply {
+            setPadding(0, dp(2), 0, 0)
+            setLineSpacing(0f, 1.05f)
+            visibility = View.GONE
+        }
+        val valueView: TextView = LauncherStyle.text(context, "", 13.5f, true).apply {
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
+            setPadding(0, dp(2), 0, 0)
         }
         val center = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(8), dp(6), dp(8), dp(6))
+            gravity = Gravity.CENTER_VERTICAL or Gravity.START
+            setPadding(dp(18), dp(11), dp(8), dp(11))
             addView(titleView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            addView(subtitleView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             addView(valueView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
-        private val arrowViews = ArrayList<TextView>()
-        private val dividers = ArrayList<View>()
 
-        /** Called with -1 or +1 by the arrow fields and L1/R1. */
-        var onStep: (Int) -> Unit = {}
-        /** Called by a tap on the middle or the A button. */
+        /** Called by a tap on the row or the A button (rows without their own control). */
         var onActivate: () -> Unit = {}
         /** The preference the cell belongs to; nothing changes while it is disabled. */
         var preference: Preference? = null
+        /** When set, this control takes the taps and the focus instead of the whole row. */
+        var focusTarget: View? = null
 
         val root: LinearLayout = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(LauncherStyle.CONTROL_HEIGHT)
+            background = LauncherStyle.rowBackground(context)
             isClickable = true
             isFocusable = true
-            tag = CELL
             setOnClickListener { if (enabled()) changed(onActivate) }
-            setOnKeyListener { _, keyCode, event ->
-                val by = when (keyCode) {
-                    KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_Q -> -1
-                    KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_E -> 1
-                    else -> 0
-                }
-                if (by != 0 && event.action == KeyEvent.ACTION_DOWN && enabled())
-                    changed { onStep(by) }
-                by != 0
-            }
         }
 
         init {
-            if (arrows)
-                addSide("‹", -1, atStart = true)
             root.addView(center, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            if (arrows)
-                addSide("›", 1, atStart = false)
         }
 
         private fun enabled() = preference?.isEnabled != false
+
+        /** Puts [control] (a switch, the pills) at the right instead of the value line. */
+        fun setControl(control: View) {
+            center.removeView(valueView)
+            titleView.maxLines = 2
+            root.addView(control, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(14) })
+        }
 
         /**
          * Runs [change] and then redraws the page. A switch stores its value
@@ -314,65 +302,38 @@ class PreferencePageView(
             refresh()
         }
 
-        private fun addSide(label: String, by: Int, atStart: Boolean) {
-            val arrow = LauncherStyle.text(context, label, 22f, true).apply {
-                gravity = Gravity.CENTER
-                // Tappable, but the focus stays on the whole cell.
-                isClickable = true
-                isFocusable = false
-                setOnClickListener { if (enabled()) changed { onStep(by) } }
-            }
-            val divider = View(context)
-            arrowViews += arrow
-            dividers += divider
-            val arrowParams = LinearLayout.LayoutParams(dp(44), LinearLayout.LayoutParams.MATCH_PARENT)
-            val dividerParams = LinearLayout.LayoutParams(dp(1), LinearLayout.LayoutParams.MATCH_PARENT).apply {
-                topMargin = dp(10)
-                bottomMargin = dp(10)
-            }
-            if (atStart) {
-                root.addView(arrow, arrowParams)
-                root.addView(divider, dividerParams)
-            } else {
-                root.addView(divider, dividerParams)
-                root.addView(arrow, arrowParams)
-            }
-        }
-
-        /** Gold for a switch that is on or a choice away from its first entry. */
-        fun setActive(active: Boolean) {
-            root.background = if (active)
-                LauncherStyle.background(context, LauncherStyle.ACTIVE, LauncherStyle.GOLD, pressed = 0xff4a3a22.toInt())
-            else
-                LauncherStyle.background(context, LauncherStyle.SURFACE, LauncherStyle.BORDER)
-            val ink = if (active) LauncherStyle.GOLD else LauncherStyle.INK
-            titleView.setTextColor(ink)
-            valueView.setTextColor(ink)
-            arrowViews.forEach { it.setTextColor(ink) }
-            dividers.forEach { it.setBackgroundColor(if (active) 0xff7a6440.toInt() else LauncherStyle.BORDER) }
+        fun resetColors() {
+            titleView.setTextColor(LauncherStyle.INK)
+            valueView.setTextColor(LauncherStyle.MUTED)
         }
     }
 
-    /** The paragraph below the grid: "Name: explanation". */
-    private fun noteView(title: CharSequence, explanation: CharSequence): TextView {
-        val text = SpannableStringBuilder().apply {
-            append(title)
-            setSpan(StyleSpan(Typeface.BOLD), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            setSpan(ForegroundColorSpan(LauncherStyle.INK), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            append(": ")
-            append(explanation)
-        }
-        return LauncherStyle.text(context, text, 14f, false).apply {
-            setLineSpacing(0f, 1.1f)
+    /** Shows [explanation] under the name of [cell]; nothing goes below the card any more. */
+    private fun note(cell: Cell, explanation: CharSequence?) {
+        if (!explanation.isNullOrBlank()) {
+            cell.subtitleView.text = explanation
+            cell.subtitleView.visibility = View.VISIBLE
         }
     }
 
-    private fun note(preference: Preference, explanation: CharSequence?): View? {
-        if (explanation.isNullOrBlank())
-            return null
-        val view = noteView(preference.title ?: "", explanation)
-        updaters += { view.alpha = if (preference.isEnabled) 1f else 0.4f }
-        return view
+    /**
+     * L1/R1 (Q/E on a keyboard) and D-pad left/right on [view] step the value of
+     * [preference]. Taking left/right here also keeps the focus in the row: the
+     * control sits at the right, so left would otherwise jump to "‹ Back".
+     */
+    private fun stepWithShoulderKeys(view: View, preference: Preference, step: (Int) -> Unit) {
+        view.setOnKeyListener { _, keyCode, event ->
+            val by = when (keyCode) {
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_Q, KeyEvent.KEYCODE_DPAD_LEFT -> -1
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_E, KeyEvent.KEYCODE_DPAD_RIGHT -> 1
+                else -> 0
+            }
+            if (by != 0 && event.action == KeyEvent.ACTION_DOWN && preference.isEnabled) {
+                step(by)
+                refresh()
+            }
+            by != 0
+        }
     }
 
     private fun bindEnabled(cell: Cell, preference: Preference) {
@@ -380,65 +341,176 @@ class PreferencePageView(
         updaters += {
             val enabled = preference.isEnabled
             cell.root.alpha = if (enabled) 1f else 0.4f
-            cell.root.isEnabled = enabled
-            cell.root.isFocusable = enabled
+            val target = cell.focusTarget
+            if (target != null) {
+                // Only the control (a dropdown) takes the taps and the focus.
+                cell.root.isFocusable = false
+                target.isEnabled = enabled
+                target.isFocusable = enabled
+            } else {
+                cell.root.isEnabled = enabled
+                cell.root.isFocusable = enabled
+            }
         }
     }
 
-    private fun toggleCell(preference: TwoStatePreference): Pair<View, View?> {
-        val cell = Cell(preference.title ?: "", arrows = false)
-        cell.onActivate = { preference.isChecked = !preference.isChecked }
-        cell.onStep = { by -> preference.isChecked = by > 0 }
+    private fun toggleCell(preference: TwoStatePreference): View {
+        val cell = Cell(preference.title ?: "")
+        // A switch at the right, as on the IB2 launcher. Only the switch takes taps
+        // and the D-pad focus; the rest of the row does nothing. A flips it; L1/R1
+        // and D-pad left/right turn it off/on.
+        val switch = android.widget.Switch(context).apply {
+            isClickable = true
+            isFocusable = true
+            thumbTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                intArrayOf(LauncherStyle.GOLD, SWITCH_THUMB_OFF))
+            trackTintList = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                intArrayOf(SWITCH_TRACK_ON, SWITCH_TRACK_OFF))
+            setOnCheckedChangeListener { _, on ->
+                if (on != preference.isChecked && preference.isEnabled) {
+                    preference.isChecked = on
+                    refresh()
+                }
+            }
+            stepWithShoulderKeys(this, preference) { by -> preference.isChecked = by > 0 }
+        }
+        cell.setControl(switch)
+        cell.focusTarget = switch
+        cell.root.background = null
+        cell.root.isClickable = false
         updaters += {
-            val on = preference.isChecked
-            cell.valueView.text = context.getString(if (on) R.string.launcher_on else R.string.launcher_off)
-            cell.setActive(on)
+            switch.isChecked = preference.isChecked
+            switch.isEnabled = preference.isEnabled
+            cell.resetColors()
         }
         bindEnabled(cell, preference)
-        return cell.root to note(preference, preference.summary)
+        note(cell, preference.summary)
+        return cell.root
     }
 
-    private fun choiceCell(preference: ListPreference): Pair<View, View?> {
+
+    /** Whether the choices of [entries] fit side by side as pills at the right of a row. */
+    private fun fitsAsPills(entries: Array<CharSequence>): Boolean {
+        if (entries.size !in 2..4)
+            return false
+        val paint = android.text.TextPaint().apply {
+            textSize = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, PILL_TEXT_SP,
+                context.resources.displayMetrics)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        }
+        val width = entries.sumOf { (paint.measureText(it.toString()) + dp(PILL_PADDING * 2)).toDouble() } + dp(6)
+        val screen = context.resources.configuration.screenWidthDp
+        val card = screen - 44 - (if (screen >= 600) LABEL_WIDTH + 16 else 0)
+        return width <= dp((card * 0.6f).roundToInt())
+    }
+
+    /** The choices side by side as pills, the chosen one gold, as on the IB2 launcher. */
+    private fun pillCell(preference: ListPreference): View {
         val values = preference.entryValues
+        val entries = preference.entries
         val count = values.size
-        val cell = Cell(preference.title ?: "", arrows = true)
+        val cell = Cell(preference.title ?: "")
         fun index() = preference.findIndexOfValue(preference.value).coerceAtLeast(0)
         fun step(by: Int) {
             preference.value = values[((index() + by) % count + count) % count].toString()
         }
-        cell.onStep = { by -> step(by) }
-        cell.onActivate = { step(1) }
-
-        // Dots for the position, as in CubeEvil4; only for short lists.
-        val dots = if (count in 2..8) LinearLayout(context).apply {
+        // As on the IB2 launcher, only the pills take taps; the rest of the row does
+        // nothing. On a controller the pill group takes the focus: A steps to the
+        // next choice, L1/R1 step back and forth.
+        val group = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(0, dp(3), 0, 0)
-            repeat(count) {
-                addView(View(context), LinearLayout.LayoutParams(dp(5), dp(5)).apply {
-                    marginStart = dp(2)
-                    marginEnd = dp(2)
-                })
-            }
-        } else null
-        dots?.let { cell.center.addView(it) }
-
-        updaters += {
-            val current = index()
-            cell.valueView.text = preference.entry ?: ""
-            cell.setActive(current > 0)
-            dots?.let {
-                val on = if (current > 0) LauncherStyle.GOLD else LauncherStyle.INK
-                for (i in 0 until it.childCount) {
-                    it.getChildAt(i).background = GradientDrawable().apply {
-                        shape = GradientDrawable.OVAL
-                        setColor(if (i == current) on else LauncherStyle.BORDER)
+            background = LauncherStyle.background(context, PILL_TRACK, LauncherStyle.BORDER, radius = 10)
+            setPadding(dp(3), dp(3), dp(3), dp(3))
+            isFocusable = true
+            isClickable = true
+            setOnClickListener { if (preference.isEnabled) { step(1); refresh() } }
+            stepWithShoulderKeys(this, preference) { by -> step(by) }
+        }
+        val pills = entries.mapIndexed { i, label ->
+            LauncherStyle.text(context, label, PILL_TEXT_SP, false).apply {
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                gravity = Gravity.CENTER
+                maxLines = 1
+                setPadding(dp(PILL_PADDING), dp(7), dp(PILL_PADDING), dp(7))
+                // Tappable; the focus stays on the pill group.
+                isClickable = true
+                isFocusable = false
+                setOnClickListener {
+                    if (preference.isEnabled) {
+                        preference.value = values[i].toString()
+                        refresh()
                     }
                 }
+                group.addView(this)
             }
         }
+        cell.setControl(group)
+        cell.focusTarget = group
+        cell.root.background = null
+        cell.root.isClickable = false
+        // Each pill's two looks are made once, so a redraw doesn't cut its press ripple.
+        val chosenLook = pills.map { LauncherStyle.shape(context, LauncherStyle.GOLD, 0, radius = 8, strokeWidth = 0) }
+        val plainLook = pills.map {
+            LauncherStyle.pressable(context, LauncherStyle.shape(context, 0, 0, radius = 8, strokeWidth = 0), radius = 8)
+        }
+        updaters += {
+            val current = index()
+            pills.forEachIndexed { i, pill ->
+                val on = i == current
+                pill.setTextColor(if (on) LauncherStyle.ON_GOLD else LauncherStyle.MUTED)
+                val look = if (on) chosenLook[i] else plainLook[i]
+                if (pill.background !== look)
+                    pill.background = look
+            }
+            cell.resetColors()
+        }
         bindEnabled(cell, preference)
-        return cell.root to note(preference, descriptiveSummary(preference))
+        note(cell, descriptiveSummary(preference))
+        return cell.root
+    }
+
+    private fun choiceCell(preference: ListPreference): View {
+        val values = preference.entryValues
+        val count = values.size
+        val cell = Cell(preference.title ?: "")
+        fun index() = preference.findIndexOfValue(preference.value).coerceAtLeast(0)
+        fun step(by: Int) {
+            preference.value = values[((index() + by) % count + count) % count].toString()
+        }
+        // A dropdown at the right, as on the IB2 launcher. Only the dropdown takes
+        // taps and the D-pad focus; the rest of the row does nothing.
+        // The chosen entry in full, then the ▾, which always shows; a long name on
+        // the left gets the room taken from it instead.
+        val dropdownValue = LauncherStyle.text(context, "", 14f, true).apply {
+            maxLines = 1
+            maxWidth = dp(240)
+            ellipsize = TextUtils.TruncateAt.END
+        }
+        val dropdown = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(8), dp(12), dp(8))
+            addView(dropdownValue)
+            addView(LauncherStyle.text(context, "\u25BE", 14f, true), LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8) })
+            background = LauncherStyle.background(context, PILL_TRACK, LauncherStyle.BORDER, radius = 10)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { if (preference.isEnabled) openValue(preference) }
+            stepWithShoulderKeys(this, preference) { by -> step(by) }
+        }
+        cell.setControl(dropdown)
+        cell.focusTarget = dropdown
+        cell.root.background = null
+        cell.root.isClickable = false
+
+        updaters += {
+            dropdownValue.text = preference.entry ?: ""
+            cell.resetColors()
+        }
+        bindEnabled(cell, preference)
+        note(cell, descriptiveSummary(preference))
+        return cell.root
     }
 
     /** A list summary that explains the setting instead of repeating the chosen entry. */
@@ -449,8 +521,8 @@ class PreferencePageView(
         return summary
     }
 
-    private fun valueCell(preference: Preference): Pair<View, View?> {
-        val cell = Cell(preference.title ?: "", arrows = false)
+    private fun valueCell(preference: Preference): View {
+        val cell = Cell(preference.title ?: "")
         cell.valueView.ellipsize = TextUtils.TruncateAt.MIDDLE
         cell.onActivate = { openValue(preference) }
         updaters += {
@@ -460,10 +532,11 @@ class PreferencePageView(
                 else -> preference.summary
             }
             cell.valueView.text = if (value.isNullOrBlank()) "…  ›" else "$value  ›"
-            cell.setActive(false)
+            cell.resetColors()
         }
         bindEnabled(cell, preference)
-        return cell.root to note(preference, notes[preference.key])
+        note(cell, notes[preference.key])
+        return cell.root
     }
 
     private fun navigationTile(preference: Preference): View {
@@ -486,6 +559,7 @@ class PreferencePageView(
                 .setTitle(preference.dialogTitle ?: preference.title)
                 .setSingleChoiceItems(preference.entries, preference.findIndexOfValue(preference.value)) { dialog, which ->
                     preference.value = preference.entryValues[which].toString()
+                    refresh()
                     dialog.dismiss()
                 }
                 .setNegativeButton(android.R.string.cancel, null)
@@ -510,7 +584,7 @@ class PreferencePageView(
         }
     }
 
-    private fun sliderCell(preference: Preference, spec: SliderSpec): Pair<View, View?> {
+    private fun sliderCell(preference: Preference, spec: SliderSpec): View {
         val prefs = preference.sharedPreferences
         val key = preference.key
         // With an automatic value, the first slider position is "Auto".
@@ -533,12 +607,13 @@ class PreferencePageView(
             return ((value.coerceIn(spec.minimum, spec.maximum) - spec.minimum) / spec.step).roundToInt() + autoOffset
         }
 
-        val cell = Cell(preference.title ?: "", arrows = true)
+        val cell = Cell(preference.title ?: "")
         val seekBar = SeekBar(context).apply {
             max = steps
-            // Dragged with a finger; the controller uses the cell's L1/R1 and arrows.
-            isFocusable = false
-            setPadding(dp(10), 0, dp(10), 0)
+            // As on the IB2 launcher, only the slider takes touches and the focus;
+            // the rest of the row does nothing.
+            isFocusable = true
+            setPadding(dp(8), 0, dp(8), 0)
             progressTintList = ColorStateList.valueOf(LauncherStyle.GOLD)
             thumbTintList = ColorStateList.valueOf(LauncherStyle.GOLD)
             progressBackgroundTintList = ColorStateList.valueOf(LauncherStyle.BORDER)
@@ -554,36 +629,63 @@ class PreferencePageView(
                 }
             })
         }
-        // Name above the slider, the value at the right, centred over the full
-        // height of the cell; so the cell keeps the common height.
-        cell.center.removeAllViews()
-        cell.center.orientation = LinearLayout.HORIZONTAL
-        cell.valueView.gravity = Gravity.CENTER_VERTICAL or Gravity.END
-        cell.center.addView(LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            addView(cell.titleView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-            addView(seekBar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(28)))
-        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        cell.center.addView(cell.valueView, LinearLayout.LayoutParams(dp(110), LinearLayout.LayoutParams.MATCH_PARENT))
-        cell.onStep = { by -> store((position() + by).coerceIn(0, steps)) }
-        cell.onActivate = { store((position() + 1).coerceIn(0, steps)) }
+        // As on the IB2 launcher: name and explanation at the left, then the slider
+        // and the value in white at the right. L1/R1 step it on a controller.
+        cell.center.removeView(cell.valueView)
+        cell.valueView.setPadding(0, 0, 0, 0)
+        cell.valueView.gravity = Gravity.END or Gravity.CENTER_VERTICAL
+        cell.valueView.textSize = 14f
+        cell.valueView.minWidth = dp(SLIDER_VALUE_WIDTH)
+        cell.valueView.maxWidth = dp(140)
+        cell.root.addView(seekBar, LinearLayout.LayoutParams(dp(SLIDER_WIDTH), dp(32)))
+        cell.root.addView(cell.valueView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(18) })
+        // D-pad left/right, L1/R1 and -/+ move the focused slider one step and store
+        // it. -/+ are taken here too: SeekBar would move them without storing.
+        seekBar.setOnKeyListener { _, keyCode, event ->
+            val by = when (keyCode) {
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_Q,
+                KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_NUMPAD_SUBTRACT -> -1
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_E,
+                KeyEvent.KEYCODE_PLUS, KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_NUMPAD_ADD -> 1
+                else -> 0
+            }
+            if (by != 0 && event.action == KeyEvent.ACTION_DOWN && preference.isEnabled) {
+                store((position() + by).coerceIn(0, steps))
+                refresh()
+            }
+            by != 0
+        }
+        cell.focusTarget = seekBar
+        // The slider and its value take the right side; a long name gets a second line.
+        cell.titleView.maxLines = 2
+        cell.root.background = null
+        cell.root.isClickable = false
 
         updaters += {
             val current = position().coerceIn(0, steps)
             seekBar.progress = current
             seekBar.isEnabled = preference.isEnabled
             cell.valueView.text = label(current)
-            cell.setActive(false)
+            cell.resetColors()
+            cell.valueView.setTextColor(LauncherStyle.INK)
         }
         bindEnabled(cell, preference)
-        return cell.root to note(preference, if (spec.summaryAsNote) preference.summary else null)
+        note(cell, if (spec.summaryAsNote) preference.summary else null)
+        return cell.root
     }
 
     private companion object {
-        /** Marks the setting cells, which all have the common height. */
-        const val CELL = "launcher-cell"
         const val LABEL_WIDTH = 190
+        // The IB2 launcher's switch and choice pills.
+        const val SWITCH_THUMB_OFF = 0xffB8BCC6.toInt()
+        const val SWITCH_TRACK_ON = 0x80E2B155.toInt()
+        const val SWITCH_TRACK_OFF = 0xff3A3F4C.toInt()
+        const val PILL_TRACK = 0xff11131A.toInt()
+        const val PILL_TEXT_SP = 14f
+        const val PILL_PADDING = 14
+        const val SLIDER_WIDTH = 190
+        const val SLIDER_VALUE_WIDTH = 52
 
         /**
          * The label in the left column, by the key of the first setting it covers;

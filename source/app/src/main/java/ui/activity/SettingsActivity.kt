@@ -149,7 +149,7 @@ abstract class LauncherSettingsActivity : AppCompatActivity() {
         val container = android.widget.FrameLayout(this).apply { id = R.id.settings_frame }
         setContentView(
             ui.launcher.LauncherStyle.pageFrame(
-                this, title, onBack = { finish() }, onPlay = { LauncherPageActivity.play(this) }, content = container
+                this, title, onBack = { finish() }, content = container
             )
         )
         if (savedInstanceState == null) {

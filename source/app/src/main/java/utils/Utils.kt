@@ -26,7 +26,7 @@ import com.libopenmw.openmw.BuildConfig
 
 object Utils {
     /** Launcher text is drawn at this fraction of the system font size. */
-    const val LAUNCHER_FONT_SCALE = 0.9f
+    const val LAUNCHER_FONT_SCALE = 1.0f
 
     /** [base] with the launcher's smaller font scale, for attachBaseContext. */
     fun launcherContext(base: android.content.Context): android.content.Context {

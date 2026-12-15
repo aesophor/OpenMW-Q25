@@ -36,6 +36,7 @@
 
     <style name="LauncherDialog" parent="@android:style/Theme.Material.Dialog.Alert">
         <item name="android:colorBackground">@color/launcherSurface</item>
+        <item name="android:windowBackground">@drawable/launcher_dialog_background</item>
         <item name="android:colorAccent">@color/colorAccent</item>
         <item name="android:colorControlActivated">@color/colorAccent</item>
         <item name="android:colorControlNormal">@color/launcherMuted</item>
@@ -46,6 +47,9 @@
     <style name="MyCustomTextAppearance" parent="TextAppearance.Design.Tab">
         <item name="android:textAppearance">@style/CustomTabWidgetText</item>
         <item name="android:textSize">16sp</item>
+        <!-- Tab names as written ("Plugins"), not in capitals. -->
+        <item name="textAllCaps">false</item>
+        <item name="android:textAllCaps">false</item>
     </style>
 
     <style name="CustomTabWidgetText"
