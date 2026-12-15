@@ -1,0 +1,18 @@
+--- a/apps/openmw/mwgui/loadingscreen.cpp	2026-12-15 21:41:46.351794916 +0800
++++ b/apps/openmw/mwgui/loadingscreen.cpp	2026-12-15 21:41:46.368794717 +0800
+@@ -85,12 +85,9 @@
+         size.width = std::max(300, size.width);
+         mLoadingBox->setSize(size);
+ 
+-        if (MWBase::Environment::get().getWindowManager()->getMessagesCount() > 0)
+-            mLoadingBox->setPosition(mMainWidget->getWidth() / 2 - mLoadingBox->getWidth() / 2,
+-                mMainWidget->getHeight() / 2 - mLoadingBox->getHeight() / 2);
+-        else
+-            mLoadingBox->setPosition(mMainWidget->getWidth() / 2 - mLoadingBox->getWidth() / 2,
+-                mMainWidget->getHeight() - mLoadingBox->getHeight() - 8);
++        // Always keep the loading bar near the bottom, even while a message box is up.
++        mLoadingBox->setPosition(mMainWidget->getWidth() / 2 - mLoadingBox->getWidth() / 2,
++            mMainWidget->getHeight() - mLoadingBox->getHeight() - 8);
+     }
+ 
+     void LoadingScreen::setVisible(bool visible)
